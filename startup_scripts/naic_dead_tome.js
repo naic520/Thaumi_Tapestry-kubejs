@@ -43,7 +43,7 @@
   const W = {}
   const STATES = new Map()
 
-  const DEBUG = true
+  const DEBUG = false
   function dbg(msg) { if (DEBUG) console.info('[naic_tome] ' + msg) }
 
   function st(p) {
@@ -101,8 +101,6 @@
       W.s = st(W.p)
       dbg('受击 dmg=' + ctx.damage() + ' hp=' + W.p.getHealth() + ' feign=' + W.s.feign + ' cd=' + W.s.cd)
       try {
-        console.info('[probe] 死灵手册 检查 dmg=' + ctx.damage() + ' hp=' + W.p.getHealth() +
-          ' 上限=' + W.p.getMaxHealth() + ' 伤痕=' + W.s.scar + ' feign=' + W.s.feign + ' cd=' + W.s.cd)
       } catch (e) {}
       if (W.s.feign > 0) {
         if (fatalSource(ctx.damageSource())) {
@@ -197,9 +195,7 @@
       W.s.cd = COOLDOWN
       try {
         W.p.persistentData.putLong('naicFeignUntil', W.p.level.getGameTime() + FEIGN_TICKS)
-        console.info('[probe] 手册写窗口 until=' + W.p.persistentData.getLong('naicFeignUntil') + ' now=' + W.p.level.getGameTime())
       } catch (e) {
-        console.warn('[probe] 手册写窗口失败：' + e)
       }
       W.p.setHealth(1)
       // 假死期间定住：移速 -100%（瞬时修饰符，重生时清零）
