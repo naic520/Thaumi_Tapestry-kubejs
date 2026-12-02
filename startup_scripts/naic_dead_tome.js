@@ -43,7 +43,7 @@
   const W = {}
   const STATES = new Map()
 
-  const DEBUG = false
+  const DEBUG = true
   function dbg(msg) { if (DEBUG) console.info('[naic_tome] ' + msg) }
 
   function st(p) {
@@ -100,6 +100,10 @@
       W.p = ctx.entity()
       W.s = st(W.p)
       dbg('受击 dmg=' + ctx.damage() + ' hp=' + W.p.getHealth() + ' feign=' + W.s.feign + ' cd=' + W.s.cd)
+      try {
+        console.info('[probe] 死灵手册 检查 dmg=' + ctx.damage() + ' hp=' + W.p.getHealth() +
+          ' 上限=' + W.p.getMaxHealth() + ' 伤痕=' + W.s.scar + ' feign=' + W.s.feign + ' cd=' + W.s.cd)
+      } catch (e) {}
       if (W.s.feign > 0) {
         if (fatalSource(ctx.damageSource())) {
           dbg('假死中遇到岩浆/爆炸/虚空，放行致死')
@@ -158,6 +162,13 @@
         return
       }
 
+      // 假死冷却没转好：这次不能再借命，交给真实伤害结算（真死或被其他机制接住）。
+      // 没有这道门禁时，假死结束瞬间若立刻再次吃到致死伤害，会无视 COOLDOWN 反复借命。
+      if (W.s.cd > 0) {
+        dbg('冷却未转好（剩=' + W.s.cd + '），手册让路给真实伤害')
+        return
+      }
+
       W.food = W.p.getFoodData()
       W.sat = W.food.getSaturationLevel()
       W.lvl = W.food.getFoodLevel()
@@ -186,8 +197,9 @@
       W.s.cd = COOLDOWN
       try {
         W.p.persistentData.putLong('naicFeignUntil', W.p.level.getGameTime() + FEIGN_TICKS)
+        console.info('[probe] 手册写窗口 until=' + W.p.persistentData.getLong('naicFeignUntil') + ' now=' + W.p.level.getGameTime())
       } catch (e) {
-        console.warn('[naic_tome] 写假死窗口失败：' + e)
+        console.warn('[probe] 手册写窗口失败：' + e)
       }
       W.p.setHealth(1)
       // 假死期间定住：移速 -100%（瞬时修饰符，重生时清零）
