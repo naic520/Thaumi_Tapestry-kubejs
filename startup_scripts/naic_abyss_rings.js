@@ -120,7 +120,7 @@
     var b5 = event.create('tt:apostate_sinblade', 'kubecurios:curio')
       .slot('charm')
       .displayName('叛教者罪刃')
-      .texture('tt:item/apostate_sinblade')
+      .parentModel('tt:item/apostate_sinblade_model')
       .component($DC.RARITY, $Rarity.EPIC)
       .hideAttribute()
       .tooltip(t('三枚钉，钉死一个伪神。', COL.lore))
